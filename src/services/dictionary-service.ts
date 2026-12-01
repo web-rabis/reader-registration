@@ -13,13 +13,18 @@ async function getList(url: string): Promise<ApiResponse<Dictionary[]>> {
   return { data: response.data.result };
 }
 
+// Сортировка по name (order=1&orderBy=name) - для всех справочников
+// (решение пользователя, 2026-12-01); бэкенд уже поддерживает эти query-
+// параметры через rcmodel.PagingParseFromHttp (reader-client/model/paging.go).
+const sortedByName = "order=1&orderBy=name";
+
 export const dictionaryService = {
-  getGenders: (): Promise<ApiResponse<Dictionary[]>> => getList("/v1/dictionary/sex"),
-  getNationalities: (): Promise<ApiResponse<Dictionary[]>> => getList("/v1/dictionary/nationality"),
-  getEducations: (): Promise<ApiResponse<Dictionary[]>> => getList("/v1/dictionary/education"),
-  getSocialStatuses: (): Promise<ApiResponse<Dictionary[]>> => getList("/v1/dictionary/social-status"),
-  getSpecializations: (): Promise<ApiResponse<Dictionary[]>> => getList("/v1/dictionary/speciality"),
-  getInstitutes: (): Promise<ApiResponse<Dictionary[]>> => getList("/v1/dictionary/institution"),
-  getFaculties: (): Promise<ApiResponse<Dictionary[]>> => getList("/v1/dictionary/faculty"),
-  getAcademicDegrees: (): Promise<ApiResponse<Dictionary[]>> => getList("/v1/dictionary/academic-degree"),
+  getGenders: (): Promise<ApiResponse<Dictionary[]>> => getList(`/v1/dictionary/sex?${sortedByName}`),
+  getNationalities: (): Promise<ApiResponse<Dictionary[]>> => getList(`/v1/dictionary/nationality?${sortedByName}`),
+  getEducations: (): Promise<ApiResponse<Dictionary[]>> => getList(`/v1/dictionary/education?${sortedByName}`),
+  getSocialStatuses: (): Promise<ApiResponse<Dictionary[]>> => getList(`/v1/dictionary/social-status?${sortedByName}`),
+  getSpecializations: (): Promise<ApiResponse<Dictionary[]>> => getList(`/v1/dictionary/speciality?${sortedByName}`),
+  getInstitutes: (): Promise<ApiResponse<Dictionary[]>> => getList(`/v1/dictionary/institution?${sortedByName}`),
+  getFaculties: (): Promise<ApiResponse<Dictionary[]>> => getList(`/v1/dictionary/faculty?${sortedByName}`),
+  getAcademicDegrees: (): Promise<ApiResponse<Dictionary[]>> => getList(`/v1/dictionary/academic-degree?${sortedByName}`),
 };

@@ -4,13 +4,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { toast } from "sonner";
 import {dictionaryWithLabel, Dictionary, initRegistrationFormData, RegistrationFormData} from "@/types/api";
 import { dictionaryService } from "@/services/dictionary-service";
@@ -18,6 +11,7 @@ import { registrationService } from "@/services/registration-service";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "@/contexts/LanguageContext";
 import PhoneMaskedInput from "@/components/ui/PhoneMaskedInput.tsx";
+import { SearchableSelect } from "@/components/ui/searchable-select";
 
 interface RegistrationFormProps {
   mode?: "create" | "edit";
@@ -243,40 +237,28 @@ export function RegistrationForm({ mode = "create", registrationId }: Registrati
 
               <div className="space-y-2">
                   <Label htmlFor="gender" required={true} requiredLabel={'*'}>{t('gender')}</Label>
-                  <Select
-                      value={formData.sex.toString()}
-                      onValueChange={(value) => setFormData({ ...formData, sex: Number(value) })}
-                  >
-                      <SelectTrigger>
-                          <SelectValue placeholder={t('gender')} />
-                      </SelectTrigger>
-                      <SelectContent>
-                          {dictionaries.genders.map((item) => (
-                              <SelectItem key={item.id} value={item.id.toString()}>
-                                  {dictionaryWithLabel(item).label(currentLanguage)}
-                              </SelectItem>
-                          ))}
-                      </SelectContent>
-                  </Select>
+                  <SearchableSelect
+                      id="gender"
+                      searchable={false}
+                      items={dictionaries.genders}
+                      value={formData.sex}
+                      onValueChange={(id) => setFormData({ ...formData, sex: id })}
+                      placeholder={t('gender')}
+                      getLabel={(item) => dictionaryWithLabel(item).label(currentLanguage)}
+                  />
               </div>
 
               <div className="space-y-2">
                   <Label htmlFor="nationality" required={true} requiredLabel={'*'}>{t('nationality')}</Label>
-                  <Select
-                      value={formData.nationality.toString()}
-                      onValueChange={(value) => setFormData({ ...formData, nationality: Number(value) })}
-                  >
-                      <SelectTrigger>
-                          <SelectValue placeholder={t('nationality')} />
-                      </SelectTrigger>
-                      <SelectContent>
-                          {dictionaries.nationalities.map((item) => (
-                              <SelectItem key={item.id} value={item.id.toString()}>
-                                  {item.name}
-                              </SelectItem>
-                          ))}
-                      </SelectContent>
-                  </Select>
+                  <SearchableSelect
+                      id="nationality"
+                      items={dictionaries.nationalities}
+                      value={formData.nationality}
+                      onValueChange={(id) => setFormData({ ...formData, nationality: id })}
+                      placeholder={t('nationality')}
+                      searchPlaceholder={t('search')}
+                      emptyText={t('noResults')}
+                  />
               </div>
 
               <div className="space-y-2">
@@ -313,104 +295,66 @@ export function RegistrationForm({ mode = "create", registrationId }: Registrati
 
             <div className="space-y-2">
               <Label htmlFor="education">{t('education')}</Label>
-              <Select
-                value={formData.education.toString()}
-                onValueChange={(value) => setFormData({ ...formData, education: Number(value) })}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder={t('education')} />
-                </SelectTrigger>
-                <SelectContent>
-                  {dictionaries.educations.map((item) => (
-                    <SelectItem key={item.id} value={item.id.toString()}>
-                        {dictionaryWithLabel(item).label(currentLanguage)}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <SearchableSelect
+                id="education"
+                searchable={false}
+                items={dictionaries.educations}
+                value={formData.education}
+                onValueChange={(id) => setFormData({ ...formData, education: id })}
+                placeholder={t('education')}
+                getLabel={(item) => dictionaryWithLabel(item).label(currentLanguage)}
+              />
             </div>
 
             <div className="space-y-2">
               <Label htmlFor="socialStatus">{t('socialStatus')}</Label>
-              <Select
-                value={formData.socialStatus.toString()}
-                onValueChange={(value) => setFormData({ ...formData, socialStatus: Number(value) })}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder={t('socialStatus')} />
-                </SelectTrigger>
-                <SelectContent>
-                  {dictionaries.socialStatuses.map((item) => (
-                    <SelectItem key={item.id} value={item.id.toString()}>
-                      {item.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <SearchableSelect
+                id="socialStatus"
+                searchable={false}
+                items={dictionaries.socialStatuses}
+                value={formData.socialStatus}
+                onValueChange={(id) => setFormData({ ...formData, socialStatus: id })}
+                placeholder={t('socialStatus')}
+              />
             </div>
 
             <div className="space-y-2">
               <Label htmlFor="specialization">{t('specialization')}</Label>
-              <Select
-                value={formData.speciality.toString()}
-                onValueChange={(value) => setFormData({ ...formData, speciality: Number(value) })}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder={t('specialization')} />
-                </SelectTrigger>
-                <SelectContent>
-                  {dictionaries.specializations.map((item) => {
-                      if (item.name !== "") {
-                          return <SelectItem key={item.id} value={item.id.toString()}>
-                              {item.name}
-                          </SelectItem>
-                      }
-                    }
-                  )}
-                </SelectContent>
-              </Select>
+              <SearchableSelect
+                id="specialization"
+                items={dictionaries.specializations}
+                value={formData.speciality}
+                onValueChange={(id) => setFormData({ ...formData, speciality: id })}
+                placeholder={t('specialization')}
+                searchPlaceholder={t('search')}
+                emptyText={t('noResults')}
+              />
             </div>
 
             <div className="space-y-2">
               <Label htmlFor="institute">{t('institute')}</Label>
-              <Select
-                value={formData.institution.toString()}
-                onValueChange={(value) => setFormData({ ...formData, institution: Number(value) })}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder={t('institute')} />
-                </SelectTrigger>
-                <SelectContent>
-                  {dictionaries.institutes.map((item) => {
-                      if(item.name!=="") {
-                          return <SelectItem key={item.id} value={item.id.toString()}>
-                              {item.name}
-                          </SelectItem>
-                      }
-                  })}
-                </SelectContent>
-              </Select>
+              <SearchableSelect
+                id="institute"
+                items={dictionaries.institutes}
+                value={formData.institution}
+                onValueChange={(id) => setFormData({ ...formData, institution: id })}
+                placeholder={t('institute')}
+                searchPlaceholder={t('search')}
+                emptyText={t('noResults')}
+              />
             </div>
 
             <div className="space-y-2">
               <Label htmlFor="faculty">{t('faculty')}</Label>
-              <Select
-                value={formData.faculty.toString()}
-                onValueChange={(value) => setFormData({ ...formData, faculty: Number(value) })}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder={t('faculty')} />
-                </SelectTrigger>
-                <SelectContent>
-                  {dictionaries.faculties.map((item) => {
-                      if(item.name!=="") {
-                          return <SelectItem key={item.id} value={item.id.toString()}>
-                              {item.name}
-                          </SelectItem>
-                      }
-                  })}
-                </SelectContent>
-              </Select>
+              <SearchableSelect
+                id="faculty"
+                items={dictionaries.faculties}
+                value={formData.faculty}
+                onValueChange={(id) => setFormData({ ...formData, faculty: id })}
+                placeholder={t('faculty')}
+                searchPlaceholder={t('search')}
+                emptyText={t('noResults')}
+              />
             </div>
 
             <div className="space-y-2">
@@ -448,23 +392,15 @@ export function RegistrationForm({ mode = "create", registrationId }: Registrati
 
             <div className="space-y-2">
               <Label htmlFor="academicDegree">{t('academicDegree')}</Label>
-              <Select
-                value={formData.academicDegree.toString()}
-                onValueChange={(value) => setFormData({ ...formData, academicDegree: Number(value) })}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder={t('academicDegree')} />
-                </SelectTrigger>
-                <SelectContent>
-                  {dictionaries.academicDegrees.map((item) => {
-                      if(item.name!=="") {
-                          return <SelectItem key={item.id} value={item.id.toString()}>
-                              {item.name}
-                          </SelectItem>
-                      }
-                  })}
-                </SelectContent>
-              </Select>
+              <SearchableSelect
+                id="academicDegree"
+                items={dictionaries.academicDegrees}
+                value={formData.academicDegree}
+                onValueChange={(id) => setFormData({ ...formData, academicDegree: id })}
+                placeholder={t('academicDegree')}
+                searchPlaceholder={t('search')}
+                emptyText={t('noResults')}
+              />
             </div>
 
 
