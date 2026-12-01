@@ -7,6 +7,7 @@ import { useTranslation } from "@/contexts/LanguageContext";
 
 const RegistrationLanding = () => {
   const { t } = useTranslation();
+  const heading = t('library');
 
   return (
     <div className="min-h-screen paper-texture">
@@ -17,7 +18,7 @@ const RegistrationLanding = () => {
             <LanguageSelector />
           </div>
           <div className="text-center">
-            <h1 className="text-4xl font-serif mb-4">{t('library')}</h1>
+            <h1 className="text-4xl font-serif mb-4">{heading}</h1>
             <p className="text-muted-foreground max-w-2xl mx-auto">
               {t('welcomeMessage')}
             </p>

@@ -1,10 +1,14 @@
 
 import axios from "axios";
 import { toast } from "sonner";
+import { getBasePath } from "@/lib/base-path";
 
-// В будущем это будет взято из переменных окружения
-const API_URL = import.meta.env.VITE_API_URL || "/api";
-const BASENAME = import.meta.env.VITE_APP_BASENAME || "/";
+// BASENAME/API_URL выводятся из getBasePath() (см. её комментарий) - путь
+// деплоя определяется в рантайме по window.location, а не при сборке,
+// т.к. один и тот же собранный фронт обслуживает сразу несколько
+// библиотек/филиалов под разными внешними путями.
+const BASENAME = getBasePath();
+const API_URL = `${BASENAME === "/" ? "" : BASENAME}/api`;
 
 const apiClient = axios.create({
   baseURL: API_URL,
@@ -28,7 +32,7 @@ apiClient.interceptors.response.use(
   (error) => {
     if (error.response?.status === 401) {
       localStorage.removeItem("librarian-token");
-        window.location.href = `${BASENAME}login`;
+        window.location.href = `${BASENAME === "/" ? "" : BASENAME}/login`;
       toast.error("Сессия истекла. Пожалуйста, войдите снова.");
     }
     return Promise.reject(error);
