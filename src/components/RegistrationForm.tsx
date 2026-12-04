@@ -90,6 +90,15 @@ export function RegistrationForm({ mode = "create", registrationId }: Registrati
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
+      // Жёсткая защита от повторной отправки: одного disabled на кнопке
+      // недостаточно - между физическим двойным кликом и перерисовкой DOM
+      // с новым атрибутом disabled есть зазор, в который второй клик
+      // может успеть вызвать этот же обработчик ещё раз. Ранний return
+      // здесь не зависит от того, успел ли React перерисовать кнопку.
+      if (isSubmitting) {
+          return;
+      }
+
       if (!formData.photo){
           alert("Загрузите "+t('photo'));
           return
@@ -134,10 +143,16 @@ export function RegistrationForm({ mode = "create", registrationId }: Registrati
 
     try {
         const res = await registrationService.submit(formData);
-        if (res.data.status === "pending") {
+        if (res.data.status === "pending" && res.data.alreadyExists) {
+            // Бэкенд не создал новую заявку - у этого ИИН уже есть
+            // необработанная (см. reader/internal/manager/reader/reader.go
+            // Registration) - отдельное сообщение, не "успешно отправлено".
+            setFormData(initRegistrationFormData);
+            alert(t('pendingApplicationExists')+'\n'+t('ticket')+' №'+res.data.ticketNumber)
+        } else if (res.data.status === "pending") {
             setFormData(initRegistrationFormData);
             alert(t('submissionSuccess'))
-        } else if (res.data.status === "reregistration") {
+        } else if (res.data.status === "active") {
             alert(t('renewalReaderRegistration')+'\n'+t('ticket')+' №'+res.data.ticketNumber)
         }
         setIsSubmitting(false);

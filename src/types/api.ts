@@ -27,7 +27,15 @@ export interface LoginResponse {
 
 export interface RegistrationResponse {
   ticketNumber: number;
-  status: "pending" | "reregistration";
+  // Бэкенд реально отдаёт "pending" | "active" | "rejected" (см.
+  // reader-client/protobuf/reader.proto ReaderRegistrationResponse) -
+  // "reregistration" он никогда не возвращал, это было мёртвое значение.
+  status: "pending" | "active" | "rejected";
+  // alreadyExists - true, если ticketNumber/status относятся к уже
+  // существовавшей записи (активный читатель или ранее поданная
+  // pending-заявка с тем же ИИН), а не к только что созданной этим
+  // вызовом заявке.
+  alreadyExists: boolean;
 }
 
 export interface RegistrationDetailsResponse extends RegistrationFormData {
